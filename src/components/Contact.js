@@ -12,11 +12,22 @@ import GlowCard from "./GlowCard";
 
 // STEP: copy these values from the HTML code of your Zoho webform
 const ZOHO_URL = "https://crm.zoho.in/crm/WebToLeadForm";
+// const ZOHO_HIDDEN = {
+//   xnQsjsdp: "PASTE_FROM_ZOHO",
+//   xmIwtLD: "PASTE_FROM_ZOHO",
+//   actionType: "PASTE_FROM_ZOHO",
+//   returnURL: "PASTE_FROM_ZOHO",
+//   Company: "Portfolio Visitor",
+// };
+
 const ZOHO_HIDDEN = {
-  xnQsjsdp: "PASTE_FROM_ZOHO",
-  xmIwtLD: "PASTE_FROM_ZOHO",
-  actionType: "PASTE_FROM_ZOHO",
-  returnURL: "PASTE_FROM_ZOHO",
+  xnQsjsdp: "ae9e2163789dba7fdfd89770cc092fd9d2da84a0faf3574177c7a1e6513cbd99",
+  zc_gad: "",
+  xmIwtLD:
+    "e5e242511284631c92b5f98001c36a1761cb087dceb4e0598b748e24805830c70d6fb5a117a3ffd654871854018747b9",
+  actionType: "TGVhZHM=",
+  returnURL: "https://portfolio2-flame-kappa.vercel.app/",
+  aG9uZXlwb3Q: "", // honeypot: a hidden spam trap, keep it empty
   Company: "Portfolio Visitor",
 };
 
