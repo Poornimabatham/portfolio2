@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import {
   FaGithub,
   FaLinkedin,
@@ -10,16 +10,53 @@ import { MdEmail } from "react-icons/md";
 import { FiSend } from "react-icons/fi";
 import GlowCard from "./GlowCard";
 
+// STEP: copy these values from the HTML code of your Zoho webform
+const ZOHO_URL = "https://crm.zoho.in/crm/WebToLeadForm";
+const ZOHO_HIDDEN = {
+  xnQsjsdp: "PASTE_FROM_ZOHO",
+  xmIwtLD: "PASTE_FROM_ZOHO",
+  actionType: "PASTE_FROM_ZOHO",
+  returnURL: "PASTE_FROM_ZOHO",
+  Company: "Portfolio Visitor",
+};
+
+// The keys match the field names that Zoho expects
+const EMPTY_FORM = { "Last Name": "", Email: "", Description: "" };
+
+const inputClass =
+  "rounded-lg px-4 py-2 text-white text-sm focus:outline-none focus:border-cyan-400";
+const inputStyle = { backgroundColor: "#0f172a", border: "1px solid #334155" };
+
+const CONTACTS = [
+  { icon: <MdEmail />, text: "pbatham21@gmail.com" },
+  { icon: <FaPhone />, text: "+91 9329026509" },
+  { icon: <FaMapMarkerAlt />, text: "Gwalior, Madhya Pradesh, India" },
+];
+
+const SOCIALS = [
+  { icon: <FaGithub />, href: "https://github.com/Poornimabatham" },
+  { icon: <FaLinkedin />, href: "https://www.linkedin.com/in/poornima-batham" },
+  { icon: <FaFacebook />, href: "https://www.facebook.com/poornima.batham" },
+];
+
 const Contact = () => {
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [form, setForm] = useState(EMPTY_FORM);
+  const sent = useRef(false);
 
   const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    alert("Message sent successfully!");
-    setForm({ name: "", email: "", message: "" });
+  // No preventDefault here, so the browser sends the form to Zoho
+  const handleSubmit = () => {
+    sent.current = true;
+  };
+
+  // Runs when the hidden iframe receives Zoho's response
+  const handleLoad = () => {
+    if (!sent.current) return; // ignore the first empty load
+    sent.current = false;
+    alert("Thank you! Your message was submitted.");
+    setForm(EMPTY_FORM);
   };
 
   return (
@@ -39,20 +76,36 @@ const Contact = () => {
             skills and interests.
           </p>
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          {/* Hidden iframe stops the page from redirecting */}
+          <iframe
+            name="zohoFrame"
+            title="zoho"
+            onLoad={handleLoad}
+            style={{ display: "none" }}
+          />
+
+          <form
+            action={ZOHO_URL}
+            method="POST"
+            target="zohoFrame"
+            acceptCharset="UTF-8"
+            onSubmit={handleSubmit}
+            className="flex flex-col gap-4"
+          >
+            {Object.entries(ZOHO_HIDDEN).map(([name, value]) => (
+              <input key={name} type="hidden" name={name} value={value} />
+            ))}
+
             <div className="flex flex-col gap-1">
               <label className="text-sm text-gray-300">Your Name:</label>
               <input
                 type="text"
-                name="name"
-                value={form.name}
+                name="Last Name"
+                value={form["Last Name"]}
                 onChange={handleChange}
                 required
-                className="rounded-lg px-4 py-2 text-white text-sm focus:outline-none focus:border-cyan-400"
-                style={{
-                  backgroundColor: "#0f172a",
-                  border: "1px solid #334155",
-                }}
+                className={inputClass}
+                style={inputStyle}
               />
             </div>
 
@@ -60,31 +113,25 @@ const Contact = () => {
               <label className="text-sm text-gray-300">Your Email:</label>
               <input
                 type="email"
-                name="email"
-                value={form.email}
+                name="Email"
+                value={form.Email}
                 onChange={handleChange}
                 required
-                className="rounded-lg px-4 py-2 text-white text-sm focus:outline-none focus:border-cyan-400"
-                style={{
-                  backgroundColor: "#0f172a",
-                  border: "1px solid #334155",
-                }}
+                className={inputClass}
+                style={inputStyle}
               />
             </div>
 
             <div className="flex flex-col gap-1">
               <label className="text-sm text-gray-300">Your Message:</label>
               <textarea
-                name="message"
-                value={form.message}
+                name="Description"
+                value={form.Description}
                 onChange={handleChange}
                 required
                 rows={5}
-                className="rounded-lg px-4 py-2 text-white text-sm focus:outline-none focus:border-cyan-400 resize-none"
-                style={{
-                  backgroundColor: "#0f172a",
-                  border: "1px solid #334155",
-                }}
+                className={`${inputClass} resize-none`}
+                style={inputStyle}
               />
             </div>
 
@@ -100,58 +147,25 @@ const Contact = () => {
           </form>
         </GlowCard>
 
+        {/* Right - Contact Info */}
         <GlowCard className="text-white p-6" style={{ background: "#000" }}>
-          {/* Right - Contact Info */}
           <div className="flex flex-col justify-center gap-6 px-4">
-            <div className="flex items-center gap-4">
-              <div
-                className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0"
-                style={{ backgroundColor: "#1e293b" }}
-              >
-                <MdEmail className="text-cyan-400 text-xl" />
+            {CONTACTS.map((c) => (
+              <div key={c.text} className="flex items-center gap-4">
+                <div
+                  className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 text-cyan-400 text-xl"
+                  style={{ backgroundColor: "#1e293b" }}
+                >
+                  {c.icon}
+                </div>
+                <span className="text-white text-sm">{c.text}</span>
               </div>
-              <span className="text-white text-sm">pbatham21@gmail.com</span>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <div
-                className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0"
-                style={{ backgroundColor: "#1e293b" }}
-              >
-                <FaPhone className="text-cyan-400 text-lg" />
-              </div>
-              <span className="text-white text-sm">+91 9329026509</span>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <div
-                className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0"
-                style={{ backgroundColor: "#1e293b" }}
-              >
-                <FaMapMarkerAlt className="text-cyan-400 text-lg" />
-              </div>
-              <span className="text-white text-sm">
-                Gwalior, Madhya Pradesh, India
-              </span>
-            </div>
+            ))}
 
             <div className="flex gap-4 mt-2">
-              {[
-                {
-                  icon: <FaGithub />,
-                  href: "https://github.com/Poornimabatham",
-                },
-                {
-                  icon: <FaLinkedin />,
-                  href: "https://www.linkedin.com/in/poornima-batham",
-                },
-                {
-                  icon: <FaFacebook />,
-                  href: "https://www.facebook.com/poornima.batham",
-                },
-              ].map((s, i) => (
+              {SOCIALS.map((s) => (
                 <a
-                  key={i}
+                  key={s.href}
                   href={s.href}
                   target="_blank"
                   rel="noreferrer"
